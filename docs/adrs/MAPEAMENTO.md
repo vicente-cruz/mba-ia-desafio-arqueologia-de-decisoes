@@ -13,7 +13,12 @@
 | 0 — Preparação | concluída (base verificada contra o upstream, branch `feat/arqueologia-de-decisoes`, Java 21 + PlantUML 1.2026.10 fora do repo) |
 | 1 — Investigação | concluída (todos os rastros, 163 commits, diffs relevantes) |
 | 2 — Matriz | concluída (este arquivo) |
-| 3 a 8 | ver `docs/adrs/README.md`, `docs/HLD.md`, `docs/c4/` e `README.md` |
+| 3 — ADRs | concluída (16 ADRs, ADR-001 a ADR-016) |
+| 4 — Índice | concluída (`docs/adrs/README.md`, 14 relações, 13 descartes) |
+| 5 — HLD | concluída (`docs/HLD.md`, referência `683762f`) |
+| 6 — C4 | concluída (`docs/c4/horalis-c1..c3.puml`, `-checkonly` com exit 0) |
+| 7 — README | concluída |
+| 8 — Validação | concluída; pendente apenas auditoria independente e integração na `main` (fora da autorização desta etapa) |
 
 ## Regra dos 3 Es
 
