@@ -13,9 +13,9 @@ System_Ext(whatsapp, "WhatsApp Cloud API (Meta)", "Envio de lembretes por mensag
 System_Ext(twilio, "Twilio", "Envio de lembretes por SMS (fallback).")
 System_Ext(sentry, "Sentry", "Rastreamento de erros.")
 
-Rel(equipe, horalis, "Usa o painel", "HTTPS, HTML")
+Rel(equipe, horalis, "Usa o painel", "HTML sobre HTTP (TLS de produção não comprovado)")
 Rel(paciente, app, "Usa")
-Rel(app, horalis, "Autentica e gerencia agendamentos", "HTTPS, JSON, /api/v1")
+Rel(app, horalis, "Autentica e gerencia agendamentos", "JSON, /api/v1 (transporte de produção não comprovado)")
 Rel(horalis, whatsapp, "Envia lembretes (canal principal)", "HTTPS, Graph API")
 Rel(horalis, twilio, "Envia lembretes (fallback)", "HTTPS, REST")
 Rel(whatsapp, paciente, "Entrega lembrete", "WhatsApp")

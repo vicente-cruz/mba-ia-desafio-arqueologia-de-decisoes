@@ -35,18 +35,18 @@ A DPO recomendou que a chave do hash ficasse "separada do banco, como a chave de
 
 - Esperada (DPO): quem olhar a tabela diretamente vê texto embaralhado; só a aplicação, com a chave, lê o conteúdo.
 - Esperada (DPO): a busca por CPF continua funcionando pelo hash.
-- Cumpriu a condição posta para a unificação: "Os casts e o `cpf_hash` já estão em produção desde 17/05" (ata de 2022-05-20).
+- Comprovado em parte o que a ata de 2022-05-20 pôs como condição para a unificação: os casts e o `cpf_hash` estavam implantados ("Os casts e o `cpf_hash` já estão em produção desde 17/05") e o comando de conversão dos dados existentes, `pacientes:criptografar`, foi disponibilizado (`1896d92`, 2022-05-17). A conversão integral dos dados históricos em todos os schemas não está comprovada (ver Needs Input abaixo).
 
 ## Consequências negativas
 
 - O CPF criptografado "não pode ser pesquisado diretamente" (DPO); a busca passa a ser só por igualdade do hash.
 - Needs Input: gestão e rotação das chaves (de criptografia e do HMAC) não aparecem nas fontes.
 - Needs Input: a DPO pediu para registrar a mudança no RIPD; Rafael diria quando houvesse data. As fontes não confirmam a atualização.
-- Needs Input: a ata deixou pendente "confirmar que o comando de conversão rodou em todos os schemas sem pendência" (responsável: Juliana, prazo 2022-05-27); não há registro do resultado.
+- Needs Input: a ata registra que "falta confirmar que o comando de conversão rodou em todos os schemas sem pendência" e atribui essa confirmação a Juliana Prado (prazo 2022-05-27); não há registro do resultado. A existência do comando (`1896d92`) não prova que ele foi executado em todos os schemas. A mensagem de 2022-06-27 (Slack #arquitetura, "contagens batendo em todas as tabelas") trata da cópia para o schema único e confere contagens de linhas, não a cifragem campo a campo.
 
 ## Evidências
 
 - Commits: `1be1d22` (2022-05-10), `98ff77d` (2022-05-12), `1896d92` (2022-05-17), `0b019de` (2022-05-24).
 - Arquivos: `app/Models/Paciente.php`, `app/Models/Agendamento.php`, `app/Criptografia/HashCpf.php`, `app/Console/Commands/CriptografarDadosPacientes.php`, `config/app.php`, `database/migrations/2022_05_12_110000_add_cpf_hash_to_pacientes_table.php`.
-- Rastros: `contexto/emails/2022-05-03-dpo-criptografia.md` (Paula Mendes, 2022-05-03; Rafael Lima, 2022-05-04 09:15 e 09:21); `contexto/atas/2022-05-20-reuniao-tenancy.md` ("Condição para a migração").
+- Rastros: `contexto/emails/2022-05-03-dpo-criptografia.md` (Paula Mendes, 2022-05-03; Rafael Lima, 2022-05-04 09:15 e 09:21); `contexto/atas/2022-05-20-reuniao-tenancy.md` ("Condição para a migração" e "Responsáveis e próximos passos"); `contexto/slack/arquitetura.md` 2022-06-27 09:10.
 - **Divergência de autoria:** o e-mail de Rafael (2022-05-04) diz que Juliana "já começou a olhar a parte de código esta semana"; o primeiro commit (`1be1d22`) é de Rafael, e a ata atribui os casts e o `cpf_hash` a "Rafael e Juliana". Não afeta a decisão; registrado para completude.

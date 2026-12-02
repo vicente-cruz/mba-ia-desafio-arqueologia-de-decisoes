@@ -1,7 +1,7 @@
 @startuml horalis-c2
 !include <C4/C4_Container>
 
-title Horalis — C2: Containers (estado atual, base 683762f)
+title Horalis — C2: Containers (estado atual, base 683762f; protocolos de dev comprovados no compose, transporte de produção não versionado)
 
 Person(equipe, "Equipe da clínica", "Admin, recepção e profissionais.")
 Person(paciente, "Paciente", "Usa o app e recebe lembretes.")
@@ -12,24 +12,24 @@ System_Ext(twilio, "Twilio", "SMS.")
 System_Ext(sentry, "Sentry", "Rastreamento de erros.")
 
 System_Boundary(horalis, "Horalis") {
-    Container(nginx, "Servidor web", "nginx", "Recebe HTTP, serve arquivos de public/ e repassa PHP ao app.")
+    Container(nginx, "Servidor web", "nginx", "Serve public/ e repassa PHP ao app. Dev: HTTP na porta 80, publicada em 8080. TLS de produção não versionado.")
     Container(app, "Aplicação web", "PHP 8.2, Laravel 10, PHP-FPM", "Painel Blade, API REST /api/v1 (Sanctum) e /health.")
     Container(worker, "Worker de filas", "PHP 8.2, Laravel 10, queue:work", "Processa a fila notificacoes: envia lembretes por WhatsApp com fallback para SMS.")
     Container(scheduler, "Agendador", "PHP 8.2, Laravel 10, schedule:work", "Roda lembretes:enfileirar a cada 10 minutos.")
     ContainerDb(postgres, "Banco de dados", "PostgreSQL 16", "Schema único; tabelas de clínica com tenant_id; CPF e notas clínicas cifrados.")
     ContainerDb(redis, "Redis", "Redis 7", "Fila (notificacoes, default), sessões, cache e travas de enfileiramento.")
-    ContainerDb(s3, "Armazenamento de anexos", "S3 (dev: adobe/s3mock)", "Bucket privado horalis-anexos.")
+    ContainerDb(s3, "Armazenamento de anexos", "API S3 (dev: adobe/s3mock)", "Bucket privado. Dev: horalis-anexos em http://s3:9090; bucket de produção não versionado.")
 }
 
-Rel(equipe, nginx, "Usa o painel", "HTTPS, HTML")
-Rel(equipe, s3, "Baixa anexo", "HTTPS, URL pré-assinada (10 min)")
+Rel(equipe, nginx, "Usa o painel", "HTML sobre HTTP (dev: :8080; TLS de produção não comprovado)")
+Rel(equipe, s3, "Baixa anexo", "URL pré-assinada de 10 min (dev: HTTP localhost:9090)")
 Rel(paciente, app_movel, "Usa", "Interface do app")
-Rel(app_movel, nginx, "Chama a API", "HTTPS, JSON, Bearer token, /api/v1")
+Rel(app_movel, nginx, "Chama a API", "JSON, Bearer token, /api/v1 (transporte de produção não comprovado)")
 
 Rel(nginx, app, "Repassa requisições PHP", "FastCGI :9000")
 Rel(app, postgres, "Lê e grava", "SQL, pdo_pgsql")
 Rel(app, redis, "Sessões e cache", "Redis protocol (predis)")
-Rel(app, s3, "Grava anexos e assina URLs", "HTTPS, API S3 (Flysystem)")
+Rel(app, s3, "Grava anexos e assina URLs", "API S3 via Flysystem (dev: HTTP s3:9090)")
 
 Rel(scheduler, postgres, "Seleciona agendamentos a lembrar", "SQL, pdo_pgsql")
 Rel(scheduler, redis, "Enfileira jobs e grava travas", "Redis protocol (predis)")

@@ -15,7 +15,7 @@ relates to:
 
 ## Contexto
 
-Em 2021-02-17 Rafael Lima e Beatriz Nogueira fecharam o escopo da primeira versão do app do paciente: ver horários livres, marcar, ver os agendamentos e cancelar. Até então "tudo é Blade"; não havia API (Slack #arquitetura, 2021-02-17). Um app distribuído por loja não pode forçar atualização: "tem paciente que vai ficar meses com a versão velha instalada" (Beatriz).
+Em 2021-02-17 Rafael Lima e Beatriz Nogueira fecharam o escopo da primeira versão do app do paciente: ver horários livres, marcar, ver os agendamentos e cancelar. Até então "tudo é Blade" e não havia API para o app do paciente (Slack #arquitetura, 2021-02-17); o `routes/api.php` só tinha a rota de exemplo do skeleton, `GET /api/user` (`c5c258b`), que não atendia o app. Um app distribuído por loja não pode forçar atualização: "tem paciente que vai ficar meses com a versão velha instalada" (Beatriz).
 
 ## Opções consideradas
 

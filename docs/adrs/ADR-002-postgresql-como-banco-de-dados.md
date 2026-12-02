@@ -21,7 +21,7 @@ O projeto inicial da Horalis foi criado em 2019-04-01. A ata do kickoff de 2019-
 
 Usar PostgreSQL como banco de dados relacional da aplicação. No commit inicial `c5c258b`, `config/database.php` passa a ter `'default' => env('DB_CONNECTION', 'pgsql')` e o `docker-compose.yml` de desenvolvimento sobe `postgres:11`.
 
-Needs Input: o motivo da escolha do PostgreSQL. A ata diz apenas que Rafael já havia configurado o banco; ninguém da época está na empresa (`contexto/LEIA-ME.md`).
+Needs Input: o motivo da escolha do PostgreSQL. A ata diz apenas que Rafael já havia configurado o banco, e nenhuma fonte registra o motivo da escolha. A nota de `contexto/LEIA-ME.md` diz que quem tomou a maior parte das decisões técnicas entre 2019 e 2024 já não está na empresa e que, para algumas coisas, "ninguém lembra o motivo"; ela não trata especificamente do PostgreSQL.
 
 ## Consequências positivas
 

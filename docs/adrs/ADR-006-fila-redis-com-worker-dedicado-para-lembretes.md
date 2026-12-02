@@ -24,7 +24,7 @@ Em 2020-02-11 a Clínica Movimento reclamou de pacientes recebendo o lembrete du
 
 ## Decisão
 
-Tirar o envio de dentro do comando agendado. Rafael, 2020-02-12 10:25–10:26: "redis + worker dedicado. o comando vira `lembretes:enfileirar`, só seleciona o que tem que sair e despacha um job por lembrete. job `EnviarLembreteAgendamento`, na fila `notificacoes`. separa da default pq vai ter outras coisas lá". O `withoutOverlapping` entra junto, e uma trava no cache por agendamento evita despachar o mesmo lembrete duas vezes (sugestão de Juliana, implementação de Marcos).
+Tirar o envio de dentro do comando agendado. Rafael, 2020-02-12 10:25–10:26: "redis + worker dedicado. o comando vira `lembretes:enfileirar`, só seleciona o que tem que sair e despacha um job por lembrete. job `EnviarLembreteAgendamento`, na fila `notificacoes`. separa da default pq vai ter outras coisas lá". O `withoutOverlapping` entra junto, e uma trava por agendamento evita despachar o mesmo lembrete duas vezes. No Slack (2020-02-12 10:28–10:29), Juliana pediu a trava e Marcos sugeriu fazê-la com um lock no cache; o commit que introduz o `Cache::add` (`8142e75`) tem Juliana Prado como autora no Git.
 
 Implementação: Redis e worker no `docker-compose.yml` (`e4cf1d5`), job em `app/Jobs/EnviarLembreteAgendamento.php` e `QUEUE_CONNECTION=redis` (`2fb26b9`), `lembretes:enfileirar` com `withoutOverlapping` (`d79772d`), tabela de jobs falhos (`6252025`) e `Cache::add` por agendamento (`8142e75`).
 

@@ -20,15 +20,15 @@ Porta de entrada das ADRs reconstruídas a partir do código, do histórico do g
 | [ADR-007](ADR-007-interface-canallembrete-para-canais-de-lembrete.md) | Interface `CanalLembrete` para os canais de lembrete | Accepted | 2020-03-10 | — |
 | [ADR-008](ADR-008-sms-via-twilio-como-canal-de-lembrete.md) | SMS via Twilio como canal de lembrete | Accepted | 2020-03-10 | depends on ADR-007; amended by ADR-016 |
 | [ADR-009](ADR-009-api-rest-versionada-na-url-para-o-app-do-paciente.md) | API REST com versão na URL (`/api/v1`) para o app do paciente | Accepted | 2021-02-17 | relates to ADR-001, ADR-010 |
-| [ADR-010](ADR-010-autenticacao-da-api-com-tokens-opacos-do-sanctum.md) | Autenticação da API com tokens opacos do Laravel Sanctum | Accepted | 2021-02-17 | relates to ADR-009, ADR-015 |
+| [ADR-010](ADR-010-autenticacao-da-api-com-tokens-opacos-do-sanctum.md) | Autenticação da API com tokens opacos do Laravel Sanctum | Accepted | 2021-02-17 | relates to ADR-009; amended by ADR-015 |
 | [ADR-011](ADR-011-migracao-da-infraestrutura-para-a-aws.md) | Migração da infraestrutura de produção para a AWS | Accepted | 2021-06-07 | supersedes ADR-003; relates to ADR-012 |
 | [ADR-012](ADR-012-anexos-no-s3-com-url-pre-assinada.md) | Anexos no S3 com download por URL pré-assinada | Accepted | 2021-08-10 | relates to ADR-011, ADR-013 |
 | [ADR-013](ADR-013-sessoes-no-redis.md) | Sessões do painel no Redis | Accepted | 2021-08-10 | depends on ADR-006; relates to ADR-012 |
 | [ADR-014](ADR-014-criptografia-de-cpf-e-notas-clinicas-em-nivel-de-campo.md) | Criptografia de CPF e notas clínicas em nível de campo, com hash do CPF | Accepted | 2022-05-04 | — |
-| [ADR-015](ADR-015-schema-unico-com-tenant-id-e-escopo-global.md) | Schema único com `tenant_id` e escopo global na aplicação | Accepted | 2022-05-20 | supersedes ADR-004; depends on ADR-014; relates to ADR-010 |
+| [ADR-015](ADR-015-schema-unico-com-tenant-id-e-escopo-global.md) | Schema único com `tenant_id` e escopo global na aplicação | Accepted | 2022-05-20 | supersedes ADR-004; depends on ADR-014; amends ADR-010 |
 | [ADR-016](ADR-016-whatsapp-cloud-api-como-canal-principal-com-fallback-para-sms.md) | WhatsApp (Cloud API da Meta) como canal principal, com fallback para SMS | Accepted | 2023-09-12 | amends ADR-008; depends on ADR-007 |
 
-Não foram encontradas decisões arquiteturais novas em 2024 e 2025: os commits desse período são correções, testes, refatorações internas, ajustes de parâmetros e de ambiente de desenvolvimento (ver descartes abaixo).
+Não foram encontradas decisões arquiteturais novas depois da ADR-016 (2023-09-12), inclusive em 2024 e 2025. Além de correções, testes, refatorações internas e ajustes de parâmetros e do ambiente de desenvolvimento, o período tem funcionalidades novas, como o aviso à lista de espera no cancelamento (`3f24942`), o reagendamento pelo app (`09c6423`) e o relatório de faltas (`da7e7f6`, `c9c0c54`). Elas estendem componentes e interfaces existentes (eventos de status, `/api/v1`, comandos Artisan), sem nova escolha estrutural (ver descartes abaixo).
 
 ## Grafo de relações
 
@@ -60,13 +60,13 @@ flowchart LR
     ADR013 -->|depends on| ADR006
     ADR015 -->|supersedes| ADR004
     ADR015 -->|depends on| ADR014
+    ADR015 -->|amends| ADR010
     ADR016 -->|amends| ADR008
     ADR016 -->|depends on| ADR007
     ADR001 -.->|relates to| ADR009
     ADR010 -.->|relates to| ADR009
     ADR012 -.->|relates to| ADR011
     ADR013 -.->|relates to| ADR012
-    ADR015 -.->|relates to| ADR010
 
     classDef superseded fill:#e0e0e0,stroke:#808080,color:#404040;
     class ADR003,ADR004,ADR005 superseded;

@@ -19,6 +19,7 @@
 | 6 — C4 | concluída (`docs/c4/horalis-c1..c3.puml`, `-checkonly` com exit 0) |
 | 7 — README | concluída |
 | 8 — Validação | concluída; pendente apenas auditoria independente e integração na `main` (fora da autorização desta etapa) |
+| Saneamento pós-auditoria (T-01 a T-09) | concluído na branch local; os pontos alterados nesta matriz estão em C06, C07, C09, C10, C14, C15 e na tabela de relações. Pendente auditoria incremental |
 
 ## Regra dos 3 Es
 
@@ -84,6 +85,7 @@
 - **Caminhos**: `docker-compose.yml`, `app/Jobs/EnviarLembreteAgendamento.php`, `app/Console/Commands/EnfileirarLembretes.php`, `config/queue.php`.
 - **Motivos (R)**: duplicidade e lentidão do envio síncrono (SMTP lento à tarde); `withoutOverlapping` sozinho só atrasaria.
 - **Alternativas (R)**: driver `database` (polling/lock no Postgres apertado; dúvida de schema), SQS (não estavam na AWS), `withoutOverlapping` isolado (paliativo).
+- **Autoria da trava (R/F)**: Slack 2020-02-12 10:28–10:29 — Juliana pede a trava, Marcos sugere lock no cache; o commit `8142e75` (`Cache::add`) tem Juliana Prado como autora no Git.
 - **Consequências (R)**: enfileirar passou a levar 3 s; nenhum duplicado em 2020-02-18; em 2022 os jobs ficaram no Redis e puderam ser reprocessados (postmortem).
 - **Contradição**: Slack 2020-02-17 "worker rodando no container `worker`, com supervisor" × commit `e4cf1d5` que traz `scripts/supervisor/horalis-worker.conf` "na VPS". Registrado; a forma exata de produção em 2020 é NI.
 - **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted. Relações: supersedes ADR-005.
@@ -95,6 +97,7 @@
 - **Motivo (R)**: Helena: "um dia vai ter WhatsApp, deixa preparado".
 - **Alternativas (R)**: job chamando o Twilio direto (rejeitada por Rafael na mesma mensagem); escolha do canal pela clínica nas configurações (pergunta da Juliana; Rafael: "por enquanto simples: um canal pra todo mundo, configurado no .env").
 - **Consequências (R)**: 2023-09-12 — WhatsApp "entrou como mais uma implementação do `CanalLembrete`... quase não mexemos no job" (Marcos); "a interface de 2020 se pagou" (Juliana).
+- **Vigência (F)**: a interface segue vigente no HEAD (`SmsTwilio`, `WhatsAppCloud`, `LogCanal`, `CanalComFallback`). A política de canal único por `LEMBRETES_CANAL` é histórica: terminou em `16d93d2` (2023-09-12), coberta pela ADR-016; ligada à ADR-008 enquanto vigorou.
 - **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted.
 
 ### C08 → ADR-008 — SMS via Twilio como canal de lembrete
@@ -111,6 +114,7 @@
 - **Data**: 2021-02-17 (Slack). Commits `e75f608` (`routes/api.php` com `prefix('v1')`), `4f09b9c` (testes), produção em 2021-03-24 (Slack).
 - **Motivos (R)**: app de loja não força atualização; não quebrar contrato; versão na URL é mais fácil de ver em log e rotear.
 - **Alternativa (R)**: versão no header (Marcos) — rejeitada.
+- **Fato (F)**: antes de 2021 o `routes/api.php` só tinha a rota de skeleton `GET /api/user` (`c5c258b`); "não havia API" refere-se à API do app do paciente.
 - **Contradição**: `docs/ARQUITETURA.md` (2019) previa "API GraphQL"; o Slack de 2021 não menciona GraphQL. **NI**: se GraphQL foi avaliado em 2021.
 - **Consequências (R)**: 2023-08-01 — app 3.0 continua em `/api/v1`, sem v2.
 - **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted. Relações: relates to ADR-001.
@@ -120,9 +124,10 @@
 - **Data**: 2021-02-17 (Slack). Commits `4381c6b` (instala Sanctum; `personal_access_tokens` em `database/migrations/tenant`), `e75f608` (login por token, header `X-Clinica`).
 - **Motivos (R)**: revogação simples (apagar a linha) — JWT stateless é difícil de revogar; pacote oficial do Laravel.
 - **Alternativa (R)**: JWT com `tymon/jwt-auth` (+ blacklist ou token curto com refresh) — rejeitada.
-- **Fatos posteriores**: `9356b12` (2022-07-12) troca a identificação da clínica na API de `X-Clinica` para o dono do token; `config/sanctum.php` com `'expiration' => null` no HEAD.
+- **Regra de 2021-02-18 (R)**: `personal_access_tokens` no schema da clínica; slug no login e header `X-Clinica`, com middleware ajustando o `search_path` antes do Sanctum (Rafael 15:20).
+- **Fatos posteriores (F)**: `08fab1a` (2022-06-09) move a migration de `personal_access_tokens` de `database/migrations/tenant` para `database/migrations`; `9356b12` (2022-07-12) troca `['tenant.cabecalho', 'auth:sanctum']` por `['auth:sanctum', 'tenant']`; o slug continua no login. É emenda parcial pela ADR-015 (Sanctum e token opaco seguem); `config/sanctum.php` com `'expiration' => null` no HEAD.
 - **NI**: política de expiração de tokens.
-- **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted. Relações: relates to ADR-009.
+- **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted. Relações: relates to ADR-009; amended by ADR-015.
 
 ### C11 → ADR-011 — Migração da infraestrutura para a AWS
 
@@ -157,7 +162,8 @@
 - **Caminhos**: `app/Models/Paciente.php`, `app/Models/Agendamento.php`, `app/Criptografia/HashCpf.php`, `app/Console/Commands/CriptografarDadosPacientes.php`.
 - **Motivos (R)**: unificação removeria a proteção da separação física; criptografia em repouso do RDS não protege contra acesso pela aplicação/consultas.
 - **Alternativas (R)**: confiar só na criptografia de disco do RDS (rejeitada pela DPO); "criptografar depois" (não recomendado).
-- **NI**: atualização do RIPD; gestão/rotação de chaves.
+- **Condição da ata de 2022-05-20 (R/F)**: comprovados a implantação dos casts e do `cpf_hash` ("em produção desde 17/05") e a disponibilização do comando de conversão (`1896d92`). A ata deixa pendente "confirmar que o comando de conversão rodou em todos os schemas sem pendência" (Juliana Prado, prazo 2022-05-27).
+- **NI**: conversão integral dos dados históricos em todos os schemas (a mensagem de 2022-06-27 confere contagens de tabelas após a cópia para o schema único, não a cifragem campo a campo); atualização do RIPD; gestão/rotação de chaves.
 - **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted.
 
 ### C15 → ADR-015 — Schema único com `tenant_id` e escopo global na aplicação
@@ -168,8 +174,10 @@
 - **Alternativas (R)**: (a) migrations em paralelo por schema; (b) um banco por clínica; (c) RLS do Postgres — todas descartadas com motivos na ata.
 - **Divergência**: Slack #geral 2023-10-17 — Helena: "a unificação do banco foi pra economizar no RDS"; Thiago: "sim, a conta caiu bastante". Ata: economia "**Não foi motivo da escolha**". **Adotada a ata** (contemporânea, formal, registra o próprio decisor; a mensagem de 2023 é de memória, 17 meses depois, de quem não estava na reunião).
 - **Divergência plano × implementação**: ata previa jobs com `tenant_id` no payload; `827b1b7` deixa o job só com `agendamentoId`.
+- **Janela de migração (R)**: a conclusão da janela "de sábado" foi comunicada em 2022-06-27 (segunda-feira, Slack #arquitetura 09:10); a data da decisão continua 2022-05-20.
+- **Emenda à ADR-010 (F)**: `08fab1a` e `9356b12` mudam o local da tabela de tokens e a seleção da clínica na API, sem trocar o Sanctum.
 - **Consequência negativa observada (R)**: bug de fuso nos lembretes (2022-11-08) "veio na reescrita do comando na unificação".
-- **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted. Relações: supersedes ADR-004; depends on ADR-014; relates to ADR-010.
+- **3 Es**: ✔✔✔. **Gerar ADR.** Status: Accepted. Relações: supersedes ADR-004; depends on ADR-014; amends ADR-010.
 
 ### C16 → ADR-016 — WhatsApp (Cloud API da Meta) como canal principal, com fallback para SMS
 
@@ -214,10 +222,10 @@
 | ADR-013 | relates to | ADR-012 |
 | ADR-015 | supersedes | ADR-004 |
 | ADR-015 | depends on | ADR-014 |
-| ADR-015 | relates to | ADR-010 |
+| ADR-015 | amends | ADR-010 |
 | ADR-016 | amends | ADR-008 |
 | ADR-016 | depends on | ADR-007 |
 
-Recíprocas exigidas: ADR-005 superseded by ADR-006; ADR-003 superseded by ADR-011; ADR-004 superseded by ADR-015; ADR-008 amended by ADR-016.
+Recíprocas exigidas: ADR-005 superseded by ADR-006; ADR-003 superseded by ADR-011; ADR-004 superseded by ADR-015; ADR-008 amended by ADR-016; ADR-010 amended by ADR-015.
 
 Convenção adotada: "relates to" é simétrica e aparece nas duas ADRs do par; "depends on" aparece só na ADR dependente (não há termo inverso na lista do curso). O Mermaid tem uma seta por par, da ADR de origem para a de destino.

@@ -5,7 +5,7 @@ supersedes:
   - "[ADR-004](ADR-004-isolamento-de-clinicas-por-schema-postgresql.md)"
 depends on:
   - "[ADR-014](ADR-014-criptografia-de-cpf-e-notas-clinicas-em-nivel-de-campo.md)"
-relates to:
+amends:
   - "[ADR-010](ADR-010-autenticacao-da-api-com-tokens-opacos-do-sanctum.md)"
 ---
 
@@ -15,7 +15,7 @@ relates to:
 - **Data:** 2022-05-20
 - **supersedes:** [ADR-004 — Isolamento das clínicas por schema PostgreSQL](ADR-004-isolamento-de-clinicas-por-schema-postgresql.md)
 - **depends on:** [ADR-014 — Criptografia de CPF e notas clínicas em nível de campo](ADR-014-criptografia-de-cpf-e-notas-clinicas-em-nivel-de-campo.md)
-- **relates to:** [ADR-010 — Autenticação da API com tokens opacos do Sanctum](ADR-010-autenticacao-da-api-com-tokens-opacos-do-sanctum.md)
+- **amends:** [ADR-010 — Autenticação da API com tokens opacos do Sanctum](ADR-010-autenticacao-da-api-com-tokens-opacos-do-sanctum.md)
 
 ## Contexto
 
@@ -36,7 +36,11 @@ Todas as tabelas de clínica passam a ter `tenant_id` no schema único; uma trai
 
 Condição: a unificação só começa depois da criptografia de campos pedida pela DPO ([ADR-014](ADR-014-criptografia-de-cpf-e-notas-clinicas-em-nivel-de-campo.md)).
 
-Implementação: `396964c` (`app/Tenancy/BelongsToTenant.php`, `TenantScope.php`, `TenantContext.php`), `e75b0d0` (`app/Http/Middleware/IdentificarTenant.php`), `08fab1a` (migrations movidas para `database/migrations` + `tenant_id`), `f60eb60` (comando `UnificarSchemas`), `f61f605` (testes de isolamento), `827b1b7` (remove o schema por clínica), `9356b12` (na API, a clínica passa a vir do dono do token). Janela de migração concluída em 2022-06-27 (Slack #arquitetura: "contagens batendo em todas as tabelas").
+Implementação: `396964c` (`app/Tenancy/BelongsToTenant.php`, `TenantScope.php`, `TenantContext.php`), `e75b0d0` (`app/Http/Middleware/IdentificarTenant.php`), `08fab1a` (migrations movidas para `database/migrations` + `tenant_id`), `f60eb60` (comando `UnificarSchemas`), `f61f605` (testes de isolamento), `827b1b7` (remove o schema por clínica), `9356b12` (na API, a clínica passa a vir do dono do token).
+
+A conclusão da janela de migração "de sábado" foi comunicada em 2022-06-27, uma segunda-feira (Slack #arquitetura, 09:10: "janela de sábado concluída, contagens batendo em todas as tabelas"); a mensagem não traz a data da janela. A conferência foi de contagens por tabela, não da cifragem campo a campo.
+
+Esta decisão **emenda** a [ADR-010](ADR-010-autenticacao-da-api-com-tokens-opacos-do-sanctum.md) só na regra de 2021-02-18: a tabela `personal_access_tokens` sai do schema da clínica para o schema único (`08fab1a`) e a clínica deixa de vir do header `X-Clinica` (`9356b12`). Os tokens opacos do Sanctum continuam.
 
 ## Consequências positivas
 
